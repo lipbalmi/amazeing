@@ -41,6 +41,7 @@ We can do this!
 
 ## Tutorials
 
+https://github.com/r3dBust3r/42-a-maze-ing
 https://github.com/Azeroual0101/Amazeing
 https://github.com/c3c4d4/amazeing
 https://github.com/lscarpul/amazeing
