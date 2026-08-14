@@ -12,6 +12,8 @@
     - "This means exactly one path between any two cells"
     - "To create mazes with multiple solutions, you can remove a few random walls after generation, creating loops that add ambiguity"
 - Perhaps a good first step is to make a bunch of mazes myself by hand, using each different algorithm to figure out how they work?
+- Concepts:
+    - spanning trees, trees; simple path; path vs exploration; simple connection; perfectmazes, braided mazes; connected graph; general Graph Theory
 
 ## Resources
 
