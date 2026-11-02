@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-Maze-ing Tutor - step through the algorithms</title>
+<link rel="stylesheet" href="tutor.css">
+</head>
+<body>
+<header>
+  <h1>A-Maze-ing Tutor</h1>
+  <p class="subtitle">Step through the real Python code of <code>mazegen</code>, PythonTutor-style.
+    Left: the source with the current line highlighted. Right: what the data looks like at that moment.</p>
+  <nav id="tabs">
+    <button data-tab="dfs" class="active">1. DFS backtracker</button>
+    <button data-tab="braid">2. Braiding (Pac-Man mode)</button>
+    <button data-tab="bfs">3. BFS shortest path</button>
+    <button data-tab="hex">4. Wall bits &amp; hex</button>
+    <button data-tab="concepts">5. Concepts</button>
+    <button data-tab="arch">6. Architecture</button>
+  </nav>
+</header>
+
+<!-- ======================= shared controls for the 3 traced algorithms ======================= -->
+<section id="controls" class="panel">
+  <label>Width <input id="ctl-width" type="number" min="2" max="16" value="9"></label>
+  <label>Height <input id="ctl-height" type="number" min="2" max="12" value="7"></label>
+  <label>Seed <input id="ctl-seed" type="number" value="42"></label>
+  <label><input id="ctl-pattern" type="checkbox" checked> "42" pattern (needs &ge; 9x7)</label>
+  <label id="ctl-braid-wrap" class="hidden"><input id="ctl-braided" type="checkbox"> solve the braided maze</label>
+  <button id="ctl-generate" class="primary">Generate steps</button>
+  <span id="ctl-player" style="display: contents">
+  <span class="sep"></span>
+  <button id="ctl-first" title="first step">&#9198;</button>
+  <button id="ctl-prev" title="previous step">&#9664;</button>
+  <button id="ctl-play" title="play / pause">&#9654;</button>
+  <button id="ctl-next" title="next step">&#9654;&#9654;</button>
+  <button id="ctl-last" title="last step">&#9197;</button>
+  <label>Speed <input id="ctl-speed" type="range" min="40" max="1200" value="350"> <span id="ctl-speed-val">350 ms</span></label>
+  <span id="ctl-counter" class="counter">step 0 / 0</span>
+  </span>
+  <p class="hint">Keyboard: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step, <kbd>space</kbd> play/pause, <kbd>Home</kbd>/<kbd>End</kbd>.
+    The random numbers come from a small JavaScript generator, so a seed gives the <em>same maze here</em> every time, but not the same as Python's <code>random.Random(seed)</code>. The algorithm steps are identical.</p>
+</section>
+
+<!-- ======================= DFS ======================= -->
+<section id="tab-dfs" class="tab active">
+  <div class="intro panel">
+    <h2>Depth-first search with an explicit stack (<code>mazegen/generator.py</code> &rarr; <code>_carve_dfs</code>)</h2>
+    <p>Every cell starts with 4 closed walls. We stand on the entry, look at the neighbours that were <em>not visited yet</em>,
+      pick one at random, knock down the wall between us, step onto it and <strong>push</strong> it on the stack.
+      When a cell has no unvisited neighbour we are in a dead-end: we <strong>pop</strong> the stack and go back to the previous
+      cell - that is the "backtracking". When the stack is empty, every cell has been visited exactly once, so the passages
+      form a <em>spanning tree</em>: a perfect maze with exactly one path between any two cells.</p>
+    <p>The "42" cells are marked <code>visited = True</code> before the loop, so DFS never enters them and they keep their 4 walls.</p>
+  </div>
+  <div class="trace">
+    <div class="code panel"><h3>Python</h3><pre id="code-dfs"></pre></div>
+    <div class="viz panel">
+      <canvas id="canvas-dfs" width="560" height="440"></canvas>
+      <div class="legend">
+        <span><i class="sw cur"></i>current = stack[-1]</span>
+        <span><i class="sw stk"></i>on the stack</span>
+        <span><i class="sw vis"></i>visited</span>
+        <span><i class="sw cand"></i>candidates</span>
+        <span><i class="sw pat"></i>"42" pattern</span>
+        <span><i class="sw ent"></i>entry</span>
+      </div>
+    </div>
+    <div class="state panel">
+      <h3>Variables</h3>
+      <div id="state-dfs"></div>
+      <h3>stack (top first)</h3>
+      <div id="stack-dfs" class="stack"></div>
+    </div>
+  </div>
+  <p id="note-dfs" class="note panel"></p>
+</section>
+
+<!-- ======================= BRAID ======================= -->
+<section id="tab-braid" class="tab">
+  <div class="intro panel">
+    <h2>Braiding: turning the perfect maze into a Pac-Man board (<code>_braid</code>)</h2>
+    <p>A perfect maze has one path between any two cells and many dead-ends. A Pac-Man board needs the opposite:
+      <strong>loops</strong> (so a chased player always has an alternative) and <strong>no dead-end</strong>.
+      Braiding visits the cells in random order; for each <em>dead-end</em> (exactly one opening) it opens one extra wall
+      towards a normal neighbour. Each opened wall adds exactly one loop. A wall is put back if it would create a fully open
+      3x3 area (corridors must stay at most 2 cells wide) and walls towards "42" cells are never touched.</p>
+    <p>The DFS carving runs first (silently, same seed); only the braiding is traced here.</p>
+  </div>
+  <div class="trace">
+    <div class="code panel"><h3>Python</h3><pre id="code-braid"></pre></div>
+    <div class="viz panel">
+      <canvas id="canvas-braid" width="560" height="440"></canvas>
+      <div class="legend">
+        <span><i class="sw cur"></i>dead-end being fixed</span>
+        <span><i class="sw cand"></i>candidate neighbours</span>
+        <span><i class="sw opened"></i>wall just opened</span>
+        <span><i class="sw dead"></i>remaining dead-ends</span>
+        <span><i class="sw pat"></i>"42" pattern</span>
+      </div>
+    </div>
+    <div class="state panel">
+      <h3>Variables</h3>
+      <div id="state-braid"></div>
+    </div>
+  </div>
+  <p id="note-braid" class="note panel"></p>
+</section>
+
+<!-- ======================= BFS ======================= -->
+<section id="tab-bfs" class="tab">
+  <div class="intro panel">
+    <h2>Breadth-first search for the shortest path (<code>mazegen/solver.py</code> &rarr; <code>find_shortest_path</code>)</h2>
+    <p>BFS explores the maze in <em>layers</em>: first every cell 1 step away from the entry, then 2 steps, then 3...
+      It uses a <strong>queue</strong> (<code>collections.deque</code>): take from the front with <code>popleft()</code>,
+      add at the back with <code>append()</code>. Because of this first-in-first-out order, the first time we reach the exit
+      we have found a <em>shortest</em> path. The dictionary <code>came_from</code> stores, for every reached cell,
+      the cell we came from and the direction we took; walking it backwards from the exit rebuilds the path.</p>
+    <p>Compare with DFS (tab 1): DFS uses a <em>stack</em> (last-in-first-out) and dives deep; BFS uses a <em>queue</em> and spreads wide.</p>
+  </div>
+  <div class="trace">
+    <div class="code panel"><h3>Python</h3><pre id="code-bfs"></pre></div>
+    <div class="viz panel">
+      <canvas id="canvas-bfs" width="560" height="440"></canvas>
+      <div class="legend">
+        <span><i class="sw cur"></i>current</span>
+        <span><i class="sw queue"></i>in the queue</span>
+        <span><i class="sw vis"></i>reached (colour = distance)</span>
+        <span><i class="sw path"></i>path</span>
+        <span><i class="sw ent"></i>entry</span>
+        <span><i class="sw ext"></i>exit</span>
+      </div>
+      <p class="hint">Small arrows show <code>came_from</code>: each reached cell points back to its parent.</p>
+    </div>
+    <div class="state panel">
+      <h3>Variables</h3>
+      <div id="state-bfs"></div>
+      <h3>queue (front first)</h3>
+      <div id="queue-bfs" class="queue"></div>
+    </div>
+  </div>
+  <p id="note-bfs" class="note panel"></p>
+</section>
+
+<!-- ======================= HEX ======================= -->
+<section id="tab-hex" class="tab">
+  <div class="intro panel">
+    <h2>Wall bits and the hexadecimal output (<code>mazegen/cell.py</code> &rarr; <code>Cell.to_hex</code>)</h2>
+    <p>The output file stores one character per cell. A cell has 4 walls, and a wall is either closed (1) or open (0),
+      so 4 <strong>bits</strong> are enough: North = bit 0 (value 1), East = bit 1 (value 2), South = bit 2 (value 4),
+      West = bit 3 (value 8). Adding the values of the closed walls gives a number from 0 to 15, which is exactly one
+      hexadecimal digit (0-9, a-f). Click the walls of the cell below to see the bits change.</p>
+  </div>
+  <div class="trace hexgrid">
+    <div class="panel hexcell">
+      <h3>One cell - click a wall</h3>
+      <canvas id="canvas-hexcell" width="240" height="240"></canvas>
+      <table id="hex-table" class="bits"></table>
+      <pre id="hex-code" class="small"></pre>
+    </div>
+    <div class="panel">
+      <h3>Python</h3>
+      <pre id="code-hex"></pre>
+      <h3>How the bitwise OR builds the number</h3>
+      <pre id="hex-steps" class="small"></pre>
+    </div>
+    <div class="panel">
+      <h3>The whole maze as the output file (hover a cell)</h3>
+      <canvas id="canvas-hexmaze" width="420" height="330"></canvas>
+      <pre id="hex-file" class="small"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONCEPTS ======================= -->
+<section id="tab-concepts" class="tab">
+  <div class="intro panel">
+    <h2>Concepts used in this project that were new (or almost) in our Python path</h2>
+    <p>Each card says what it is, where it is in the code, and the one sentence to remember for the evaluation.</p>
+  </div>
+  <div class="cards">
+    <article class="panel">
+      <h3>Explicit stack instead of recursion</h3>
+      <p>A recursive function calls itself; Python keeps each call on its <em>call stack</em> and stops at ~1000 levels
+        (<code>RecursionError</code>). A 60x30 maze can need ~1800 nested calls. Using our own <code>list</code> as a stack
+        (<code>append</code> = push, <code>pop</code>, <code>stack[-1]</code> = top) gives the same behaviour without the limit.</p>
+      <p class="where">Where: <code>mazegen/generator.py</code> &rarr; <code>_carve_dfs</code></p>
+      <p class="remember">Remember: "backtracking" is literally <code>stack.pop()</code>.</p>
+    </article>
+    <article class="panel">
+      <h3>DFS vs BFS</h3>
+      <p>Both visit every reachable cell. <strong>DFS</strong> (stack, last-in-first-out) goes as deep as possible first -
+        good for <em>carving</em> long winding corridors. <strong>BFS</strong> (queue, first-in-first-out) explores by distance -
+        the first time it reaches the goal, the path is the shortest.</p>
+      <p class="where">Where: <code>_carve_dfs</code> (DFS) and <code>solver.find_shortest_path</code> (BFS)</p>
+      <p class="remember">Remember: change the data structure (stack &harr; queue) and DFS becomes BFS.</p>
+    </article>
+    <article class="panel">
+      <h3>Perfect maze = spanning tree</h3>
+      <p>Think of cells as nodes and open passages as edges. DFS adds one edge per newly visited cell, so a maze with
+        <em>n</em> cells gets exactly <em>n - 1</em> passages and no cycle: a tree. Any two cells are linked by exactly one path.
+        Every extra opened wall creates exactly one loop: <code>loops = passages - cells + 1</code>.</p>
+      <p class="where">Where: test <code>test_perfect_maze_has_no_loop</code>, <code>maze_analyzer.py</code> ("Independent loops")</p>
+      <p class="remember">Remember: PERFECT=True &rarr; tree; PERFECT=False &rarr; tree + one wall per dead-end.</p>
+    </article>
+    <article class="panel">
+      <h3><code>collections.deque</code></h3>
+      <p>A double-ended queue. <code>popleft()</code> removes the first element in O(1); doing the same with
+        <code>list.pop(0)</code> would move every remaining element (O(n)). We use it as the BFS queue.</p>
+      <p class="where">Where: <code>mazegen/solver.py</code></p>
+      <p class="remember">Remember: <code>deque([start])</code>, <code>queue.popleft()</code>, <code>queue.append(cell)</code>.</p>
+    </article>
+    <article class="panel">
+      <h3><code>random.Random(seed)</code></h3>
+      <p>A pseudo-random generator is a formula: same starting value (seed) &rarr; same sequence of numbers &rarr; same maze.
+        We create our <em>own</em> <code>Random</code> object instead of using the global <code>random.choice</code>, so the
+        generator does not interfere with other code using <code>random</code>. <code>seed=None</code> picks a seed from the
+        system clock = a different maze each run.</p>
+      <p class="where">Where: <code>MazeGenerator.__init__</code> (<code>self.rng</code>), <code>rng.choice</code>, <code>rng.shuffle</code></p>
+      <p class="remember">Remember: reproducibility = same seed; "re-generate" uses seed + 1.</p>
+    </article>
+    <article class="panel">
+      <h3>Bits, bitwise OR and hexadecimal</h3>
+      <p>An int is a row of bits. <code>value | bit</code> switches one bit on without touching the others.
+        <code>format(value, "x")</code> prints the number in base 16. Tab 4 lets you play with it.</p>
+      <p class="where">Where: <code>Cell.to_hex</code>, constant <code>WALL_BITS</code></p>
+      <p class="remember">Remember: N=1, E=2, S=4, W=8; closed wall = bit set; "f" = all closed.</p>
+    </article>
+    <article class="panel">
+      <h3>Shared walls and coherence</h3>
+      <p>The east wall of (3,2) <em>is</em> the west wall of (4,2). We store it in both cells (simple to draw and encode), so
+        the only safe way to change it is <code>Maze.open_passage()</code>, which updates both sides using the
+        <code>OPPOSITE</code> dictionary.</p>
+      <p class="where">Where: <code>mazegen/maze.py</code> &rarr; <code>open_passage</code>, <code>close_passage</code></p>
+      <p class="remember">Remember: never call <code>cell.open_wall()</code> directly from the generator.</p>
+    </article>
+    <article class="panel">
+      <h3>Iterating a grid: <code>grid[y][x]</code></h3>
+      <p>The grid is a list of rows; a row is a list of cells. So the first index is the <em>row</em> (y) and the second
+        the <em>column</em> (x). The config and the output file use <code>x,y</code> order. <code>get_cell(x, y)</code> hides
+        the swap. <code>DIRECTIONS</code> maps a letter to a <code>(dx, dy)</code> offset so moving is one addition.</p>
+      <p class="where">Where: <code>Maze.__init__</code>, <code>Maze.neighbour</code>, <code>DIRECTIONS</code></p>
+      <p class="remember">Remember: <code>grid[y][x]</code> but <code>ENTRY=x,y</code>.</p>
+    </article>
+    <article class="panel">
+      <h3>ANSI escape codes</h3>
+      <p>Terminals understand special character sequences: <code>"\033[96m"</code> switches the text to cyan,
+        <code>"\033[0m"</code> resets. We print the full-block character <code>&#9608;</code> twice per square
+        (two characters are about as wide as one line is tall).</p>
+      <p class="where">Where: <code>display.py</code> &rarr; <code>WALL_COLOURS</code>, <code>BLOCK</code>, <code>RESET</code></p>
+      <p class="remember">Remember: colour on, text, colour off.</p>
+    </article>
+    <article class="panel">
+      <h3><code>sys.argv</code>, exit codes and <code>input()</code> errors</h3>
+      <p><code>sys.argv</code> is the list of command-line words (<code>argv[0]</code> is the script). <code>main()</code> returns
+        an int that becomes the process exit code (0 = ok). <code>input()</code> raises <code>EOFError</code> on Ctrl-D and
+        <code>KeyboardInterrupt</code> on Ctrl-C - both are caught so the program never crashes.</p>
+      <p class="where">Where: <code>a_maze_ing.py</code> &rarr; <code>main</code>, <code>App.run</code></p>
+      <p class="remember">Remember: every <code>except</code> prints one clear "Error: ..." line.</p>
+    </article>
+    <article class="panel">
+      <h3>Packaging: <code>pyproject.toml</code>, wheel, <code>pip install</code></h3>
+      <p><code>pyproject.toml</code> describes the package (name, version, which folder). <code>python -m build</code>
+        produces <code>dist/mazegen-1.0.0-py3-none-any.whl</code>, a zip that <code>pip</code> can install anywhere.
+        <code>py3-none-any</code> = pure Python, any OS. The README given in <code>readme =</code> ends up in the wheel's METADATA.</p>
+      <p class="where">Where: <code>pyproject.toml</code>, <code>make build</code>, <code>docs/MAZEGEN_USAGE.md</code></p>
+      <p class="remember">Remember: the wheel contains only <code>mazegen/</code>, not the app files.</p>
+    </article>
+    <article class="panel">
+      <h3><code>pdb</code>, <code>flake8</code>, <code>mypy --strict</code></h3>
+      <p><code>python3 -m pdb a_maze_ing.py config.txt</code> starts the debugger (<code>n</code> next, <code>s</code> step in,
+        <code>p var</code> print, <code>c</code> continue, <code>b file:line</code> breakpoint). <code>flake8</code> checks style
+        (79 columns...), <code>mypy</code> checks the type hints; <code>--strict</code> also demands hints everywhere.</p>
+      <p class="where">Where: <code>Makefile</code> &rarr; <code>debug</code>, <code>lint</code>, <code>lint-strict</code></p>
+      <p class="remember">Remember: <code>make lint</code> must print "Success: no issues found".</p>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= ARCHITECTURE ======================= -->
+<section id="tab-arch" class="tab">
+  <div class="intro panel">
+    <h2>Architecture (class diagram and one run)</h2>
+    <p>The same diagrams as in <code>docs/ARCHITECTURE.md</code>. Rendered with Mermaid (needs internet for the library;
+      otherwise the source text is shown).</p>
+  </div>
+  <div class="panel">
+    <h3>Class diagram</h3>
+    <pre class="mermaid" id="mermaid-class"></pre>
+  </div>
+  <div class="panel">
+    <h3>One run of <code>python3 a_maze_ing.py config.txt</code></h3>
+    <pre class="mermaid" id="mermaid-seq"></pre>
+  </div>
+</section>
+
+<footer>A-Maze-ing - 42 school project. This page is a learning aid for the team; the reference is the Python source in the repository.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="tutor.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Development tools only - the program itself has no dependency.
+flake8
+mypy
+pytest
+build
