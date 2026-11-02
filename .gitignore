@@ -1,0 +1,23 @@
+# Python artefacts
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Build output (the final wheel at the repo root is kept on purpose)
+build/
+dist/
+*.egg-info/
+
+# Generated maze files
+maze.txt
+/*_maze.txt
+
+# Local resources that are not part of the submission
+mlx-2.2/
+python/
+en.subject.pdf

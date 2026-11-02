@@ -1,0 +1,21 @@
+# A-Maze-ing default configuration
+# One KEY=VALUE per line. Lines starting with '#' are ignored.
+
+# Size of the maze in cells
+WIDTH=20
+HEIGHT=15
+
+# Entry and exit coordinates: x,y (0,0 is the top-left cell)
+ENTRY=0,0
+EXIT=19,14
+
+# File where the maze is written (hexadecimal format)
+OUTPUT_FILE=maze.txt
+
+# True  -> perfect maze: exactly one path between entry and exit
+# False -> Pac-Man board: loops everywhere, no dead-end
+PERFECT=False
+
+# Optional: integer seed for a reproducible maze. Remove the line for a
+# different random maze at every run.
+SEED=42
