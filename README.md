@@ -366,4 +366,7 @@ Other A-Maze-ing implementations we looked at:
 <https://github.com/c3c4d4/amazeing>
 <https://github.com/lscarpul/amazeing>
 
-**AI** TODO
+**AI**
+We used Anthropic Claude (Sonnet, Opus) to assist us in creating this project. Because we wanted to deepen our OOP knowledge,
+we mainly focused on getting assistance in moving away from our C-style structural/procedural approach. The most extensive use
+was for debugging, planning and making sense of things. 
