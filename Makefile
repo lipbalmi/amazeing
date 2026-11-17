@@ -3,6 +3,8 @@ VENV    = .venv
 BIN     = $(VENV)/bin
 CONFIG ?= config.txt
 
+SRC     = a_maze_ing.py config.py display.py output.py maze_analyzer.py mazegen tests
+
 MYPY_FLAGS = --warn-return-any --warn-unused-ignores --ignore-missing-imports \
              --disallow-untyped-defs --check-untyped-defs
 
@@ -20,12 +22,12 @@ debug:
 	$(PYTHON) -m pdb a_maze_ing.py $(CONFIG)
 
 lint:
-	$(BIN)/flake8 .
-	$(BIN)/mypy . $(MYPY_FLAGS)
+	$(BIN)/flake8 $(SRC)
+	$(BIN)/mypy $(SRC) $(MYPY_FLAGS)
 
 lint-strict:
-	$(BIN)/flake8 .
-	$(BIN)/mypy . --strict
+	$(BIN)/flake8 $(SRC)
+	$(BIN)/mypy $(SRC) --strict
 
 test:
 	$(BIN)/pytest -q
