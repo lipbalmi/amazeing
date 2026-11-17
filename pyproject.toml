@@ -10,7 +10,7 @@ readme = "docs/MAZEGEN_USAGE.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE.md"]
-authors = [{ name = "42 students" }]
+authors = [{ name = "alauer" }, { name = "tcox" }]
 keywords = ["maze", "generator", "dfs", "backtracking", "42"]
 
 [tool.setuptools]

@@ -10,12 +10,6 @@ from mazegen.maze import Maze
 def find_shortest_path(maze: Maze, start: Cell, goal: Cell) -> list[str]:
     """Return the shortest list of moves (N/E/S/W) from start to goal.
 
-    BFS explores the maze layer by layer: all cells at distance 1, then
-    distance 2, and so on. The first time the goal is reached we are sure
-    it was through a shortest path. ``came_from`` remembers, for every
-    reached cell, which cell we came from and in which direction; walking
-    this chain backwards from the goal rebuilds the path.
-
     Args:
         maze: The maze to search in.
         start: The entry cell.
@@ -40,7 +34,6 @@ def find_shortest_path(maze: Maze, start: Cell, goal: Cell) -> list[str]:
     if goal not in came_from:
         return []
 
-    # Walk back from the goal to the start, then reverse the moves.
     moves: list[str] = []
     cell = goal
     while cell is not start:

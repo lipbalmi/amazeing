@@ -1,7 +1,5 @@
 """The Cell class: one square of the maze and its four walls."""
 
-# Bit used for each wall in the hexadecimal output format (see subject):
-# bit 0 = North, bit 1 = East, bit 2 = South, bit 3 = West.
 WALL_BITS: dict[str, int] = {"N": 1, "E": 2, "S": 4, "W": 8}
 
 
@@ -55,8 +53,7 @@ class Cell:
     def to_hex(self) -> str:
         """Encode the closed walls as one hexadecimal digit.
 
-        Each closed wall sets its bit (N=1, E=2, S=4, W=8). For example a
-        cell with only the north and east walls closed gives 1 + 2 = 3.
+        Each closed wall sets its bit (N=1, E=2, S=4, W=8).
 
         Returns:
             A single character in "0123456789abcdef".
@@ -68,5 +65,5 @@ class Cell:
         return format(value, "x")
 
     def __repr__(self) -> str:
-        """Short text used when printing a cell while debugging."""
+        """Return a short text representation of the cell."""
         return f"Cell({self.x}, {self.y}, walls={self.to_hex()})"

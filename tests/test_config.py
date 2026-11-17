@@ -47,14 +47,14 @@ def test_missing_file() -> None:
 
 
 @pytest.mark.parametrize("bad, replacement", [
-    ("WIDTH=10", ""),                 # missing key
-    ("WIDTH=10", "WIDTH"),            # no '='
-    ("WIDTH=10", "WIDTH=abc"),        # not an int
-    ("WIDTH=10", "WIDTH=0"),          # too small
-    ("ENTRY=0,0", "ENTRY=0"),         # bad coordinates
-    ("ENTRY=0,0", "ENTRY=a,b"),       # non numeric coordinates
-    ("PERFECT=false", "PERFECT=no"),  # bad boolean
-    ("SEED=7", "SEED=x"),             # bad seed
+    ("WIDTH=10", ""),
+    ("WIDTH=10", "WIDTH"),
+    ("WIDTH=10", "WIDTH=abc"),
+    ("WIDTH=10", "WIDTH=0"),
+    ("ENTRY=0,0", "ENTRY=0"),
+    ("ENTRY=0,0", "ENTRY=a,b"),
+    ("PERFECT=false", "PERFECT=no"),
+    ("SEED=7", "SEED=x"),
     ("OUTPUT_FILE=out.txt", "OUTPUT_FILE="),
 ])
 def test_invalid_values(tmp_path: Path, bad: str, replacement: str) -> None:

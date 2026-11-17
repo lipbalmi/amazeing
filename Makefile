@@ -1,15 +1,3 @@
-# A-Maze-ing - common tasks
-#
-#   make install   create .venv and install the development tools
-#   make run       run the program with the default config.txt
-#   make debug     run the program inside pdb
-#   make lint      flake8 + mypy (flags required by the subject)
-#   make lint-strict  flake8 + mypy --strict
-#   make test      run the pytest suite
-#   make analyze   check maze.txt with the provided maze_analyzer.py
-#   make build     build the mazegen wheel and copy it to the repo root
-#   make clean     remove caches and build artefacts
-
 PYTHON ?= python3
 VENV    = .venv
 BIN     = $(VENV)/bin
@@ -49,7 +37,6 @@ build:
 	rm -rf build dist mazegen.egg-info
 	$(BIN)/python -m build --wheel --sdist
 	cp dist/mazegen-*.whl .
-	@echo "Wheel copied to the repository root:" && ls mazegen-*.whl
 
 clean:
 	rm -rf build dist mazegen.egg-info .mypy_cache .pytest_cache

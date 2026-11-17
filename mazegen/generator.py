@@ -16,7 +16,7 @@ class MazeGenerator:
         gen = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=True, seed=42)
         maze = gen.generate()
         print(maze.to_hex_rows())
-        print(gen.path)        # e.g. ['E', 'S', 'S', ...]
+        print(gen.path)
 
     Attributes:
         width: Number of columns.
@@ -61,7 +61,6 @@ class MazeGenerator:
         self.path: list[str] = []
         self.has_pattern = False
 
-    # ---- public API -----------------------------------------------------
     def generate(self) -> Maze:
         """Build a new maze and compute its shortest path.
 
@@ -88,7 +87,6 @@ class MazeGenerator:
         goal = self.maze.get_cell(*self.exit)
         return find_shortest_path(self.maze, start, goal)
 
-    # ---- internals ------------------------------------------------------
     def _check_pattern_conflict(self) -> None:
         """Raise ValueError if entry or exit is a closed "42" cell."""
         for name, (x, y) in (("ENTRY", self.entry), ("EXIT", self.exit)):
@@ -98,13 +96,9 @@ class MazeGenerator:
                     f"choose another cell")
 
     def _carve_dfs(self) -> None:
-        """Carve passages with depth-first search and an explicit stack.
+        """Carve passages with an iterative depth-first search.
 
-        Starting from the entry, we repeatedly look at the cell on top of
-        the stack. If it has an unvisited neighbour we open the wall to a
-        random one and push it; otherwise we pop (this is the
-        "backtracking"). Pattern cells are already marked visited, so they
-        are never entered and keep their four walls.
+        Pattern cells are already marked visited, so they keep their walls.
         """
         start = self.maze.get_cell(*self.entry)
         start.visited = True
@@ -121,11 +115,10 @@ class MazeGenerator:
                 stack.pop()
 
     def _braid(self) -> None:
-        """Remove dead-ends by opening one extra wall for each of them.
+        """Open one extra wall for every dead-end.
 
-        Every opened wall adds a loop, which turns the perfect maze into a
-        Pac-Man-like board. A wall is not opened when the neighbour is a
-        "42" cell, or when it would create a fully open 3x3 area.
+        A wall is not opened towards a "42" cell or when it would create a
+        fully open 3x3 area.
         """
         cells = self.maze.all_cells()
         self.rng.shuffle(cells)
@@ -142,10 +135,7 @@ class MazeGenerator:
             self.rng.shuffle(candidates)
             for direction in candidates:
                 self.maze.open_passage(cell, direction)
-                other = self.maze.neighbour(cell, direction)
-                if (self.maze.creates_open_area(cell)
-                        or (other is not None
-                            and self.maze.creates_open_area(other))):
+                if self.maze.creates_open_area(cell):
                     self.maze.close_passage(cell, direction)
                 else:
                     break

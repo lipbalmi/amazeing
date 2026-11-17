@@ -31,20 +31,18 @@ def open_passages(maze: Maze) -> int:
     return total
 
 
-# ---- Cell -----------------------------------------------------------------
 def test_cell_hex_encoding() -> None:
     cell = Cell(0, 0)
     assert cell.to_hex() == "f"
     cell.open_wall("S")
     cell.open_wall("W")
-    assert cell.to_hex() == "3"          # N(1) + E(2)
+    assert cell.to_hex() == "3"
     assert cell.open_directions() == ["S", "W"]
     assert not cell.is_dead_end()
     cell.close_wall("W")
     assert cell.is_dead_end()
 
 
-# ---- Maze -----------------------------------------------------------------
 def test_open_passage_is_coherent() -> None:
     maze = Maze(3, 3)
     centre = maze.get_cell(1, 1)
@@ -67,13 +65,11 @@ def test_pattern_needs_minimum_size() -> None:
     assert Maze(9, 7).can_hold_pattern()
 
 
-# ---- MazeGenerator --------------------------------------------------------
 @pytest.mark.parametrize("perfect", [True, False])
 def test_structure_is_valid(perfect: bool) -> None:
     gen = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=perfect, seed=1)
     maze = gen.generate()
     assert gen.has_pattern
-    # outer border closed
     for cell in maze.all_cells():
         if cell.x == 0:
             assert cell.has_wall("W")
@@ -83,14 +79,12 @@ def test_structure_is_valid(perfect: bool) -> None:
             assert cell.has_wall("N")
         if cell.y == maze.height - 1:
             assert cell.has_wall("S")
-    # coherence: both sides of a wall agree
     for cell in maze.all_cells():
         for direction in DIRECTIONS:
             other = maze.neighbour(cell, direction)
             if other is not None:
                 assert cell.has_wall(direction) == \
                     other.has_wall(OPPOSITE[direction])
-    # pattern cells fully closed, everything else reachable
     for cell in maze.pattern_cells:
         assert cell.to_hex() == "f"
     normal = maze.width * maze.height - len(maze.pattern_cells)
@@ -101,7 +95,6 @@ def test_perfect_maze_has_no_loop() -> None:
     gen = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=True, seed=5)
     maze = gen.generate()
     normal = maze.width * maze.height - len(maze.pattern_cells)
-    # a spanning tree has exactly (nodes - 1) edges
     assert open_passages(maze) == normal - 1
 
 
@@ -114,12 +107,10 @@ def test_pacman_maze_has_loops_and_no_dead_end() -> None:
     for cell in maze.all_cells():
         if cell.is_pattern or not cell.is_dead_end():
             continue
-        # tolerated only if every closed wall faces a "42" cell / border
         for direction in DIRECTIONS:
             other = maze.neighbour(cell, direction)
             if cell.has_wall(direction) and other is not None:
                 assert other.is_pattern
-    # no fully open 3x3 area
     for y in range(maze.height - 2):
         for x in range(maze.width - 2):
             assert not maze.is_open_block(x, y)

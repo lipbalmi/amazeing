@@ -22,9 +22,9 @@ def generate_file(tmp_path: Path, perfect: bool) -> str:
 def test_file_format(tmp_path: Path) -> None:
     path = generate_file(tmp_path, perfect=True)
     lines = Path(path).read_text(encoding="utf-8").split("\n")
-    assert lines[-1] == ""                    # file ends with '\n'
+    assert lines[-1] == ""
     assert len(lines[0]) == 20
-    assert lines[15] == ""                    # empty separator line
+    assert lines[15] == ""
     assert lines[16] == "0,0"
     assert lines[17] == "19,14"
     assert set(lines[18]) <= set("NESW")

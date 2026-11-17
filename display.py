@@ -3,10 +3,9 @@
 from mazegen import DIRECTIONS, Maze
 
 RESET = "\033[0m"
-BLOCK = "\u2588\u2588"      # two full-block characters = one square
+BLOCK = "\u2588\u2588"
 EMPTY = "  "
 
-# (name, ANSI colour code) pairs the user can cycle through for the walls.
 WALL_COLOURS: list[tuple[str, str]] = [
     ("white", "\033[97m"),
     ("green", "\033[92m"),
@@ -14,10 +13,10 @@ WALL_COLOURS: list[tuple[str, str]] = [
     ("blue", "\033[94m"),
     ("red", "\033[91m"),
 ]
-PATH_COLOUR = "\033[96m"      # cyan
-ENTRY_COLOUR = "\033[95m"     # magenta
-EXIT_COLOUR = "\033[91m"      # red
-PATTERN_COLOUR = "\033[90m"   # grey
+PATH_COLOUR = "\033[96m"
+ENTRY_COLOUR = "\033[95m"
+EXIT_COLOUR = "\033[91m"
+PATTERN_COLOUR = "\033[90m"
 
 
 class TerminalDisplay:
@@ -59,7 +58,6 @@ class TerminalDisplay:
 
         for cell in maze.all_cells():
             gx, gy = 2 * cell.x + 1, 2 * cell.y + 1
-            # The four corners around a cell are always walls.
             squares[gy - 1][gx - 1] = wall
             squares[gy - 1][gx + 1] = wall
             squares[gy + 1][gx - 1] = wall
@@ -97,7 +95,7 @@ class TerminalDisplay:
         squares[2 * y + 1][2 * x + 1] = mark
         for move in moves:
             dx, dy = DIRECTIONS[move]
-            squares[2 * y + 1 + dy][2 * x + 1 + dx] = mark   # the passage
+            squares[2 * y + 1 + dy][2 * x + 1 + dx] = mark
             x += dx
             y += dy
-            squares[2 * y + 1][2 * x + 1] = mark             # the next cell
+            squares[2 * y + 1][2 * x + 1] = mark

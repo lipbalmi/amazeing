@@ -1,6 +1,6 @@
 # MIT License
 
-Copyright (c) 2026 the A-Maze-ing team (42 school students)
+Copyright (c) 2026 alauer, tcox
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Why MIT? The `mazegen` package must be reused by later 42 projects. MIT is
-short, well known, and explicitly allows anyone to use, modify and
-redistribute the code (even in closed-source projects) as long as this
-notice is kept.

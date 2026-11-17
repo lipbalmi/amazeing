@@ -4,15 +4,11 @@ from typing import Optional
 
 from mazegen.cell import Cell
 
-# (dx, dy) offset to reach the neighbour on each side.
 DIRECTIONS: dict[str, tuple[int, int]] = {
     "N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0),
 }
-# The same wall seen from the neighbouring cell.
 OPPOSITE: dict[str, str] = {"N": "S", "E": "W", "S": "N", "W": "E"}
 
-# The "42" drawn with fully closed cells ('#'). The middle column (index 3)
-# is a corridor, so the exact centre of the pattern stays open.
 PATTERN_42: list[str] = [
     "#.#.###",
     "#.#...#",
@@ -22,7 +18,6 @@ PATTERN_42: list[str] = [
 ]
 PATTERN_WIDTH = len(PATTERN_42[0])
 PATTERN_HEIGHT = len(PATTERN_42)
-# Free cells required around the pattern so every corridor stays reachable.
 PATTERN_MARGIN = 1
 
 
@@ -48,7 +43,6 @@ class Maze:
             self.grid.append(row)
         self.pattern_cells: list[Cell] = []
 
-    # ---- basic access ---------------------------------------------------
     def in_bounds(self, x: int, y: int) -> bool:
         """Return True if (x, y) is inside the grid."""
         return 0 <= x < self.width and 0 <= y < self.height
@@ -72,7 +66,6 @@ class Maze:
             return None
         return self.get_cell(nx, ny)
 
-    # ---- carving --------------------------------------------------------
     def open_passage(self, cell: Cell, direction: str) -> None:
         """Remove the wall between ``cell`` and its neighbour.
 
@@ -110,7 +103,6 @@ class Maze:
                 result.append((direction, other))
         return result
 
-    # ---- the "42" pattern ----------------------------------------------
     def can_hold_pattern(self) -> bool:
         """Return True if the grid is big enough for the "42" pattern."""
         needed_width = PATTERN_WIDTH + 2 * PATTERN_MARGIN
@@ -133,7 +125,6 @@ class Maze:
                     cell.visited = True
                     self.pattern_cells.append(cell)
 
-    # ---- open area check --------------------------------------------------
     def is_open_block(self, x0: int, y0: int) -> bool:
         """Return True if the 3x3 block with top-left (x0, y0) is fully open.
 
@@ -159,7 +150,6 @@ class Maze:
                     return True
         return False
 
-    # ---- export ---------------------------------------------------------
     def to_hex_rows(self) -> list[str]:
         """Return one string per row, one hexadecimal digit per cell."""
         rows: list[str] = []
